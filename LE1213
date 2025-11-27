@@ -1,0 +1,98 @@
+#include <stdio.h>
+#include <stdlib.h> 
+
+#define FILENAME "student_records.txt"
+
+void write_records(int num_students);
+void read_records();
+
+int main() {
+    int num_students;
+
+    // --- Part 1: Writing ---
+    printf("Writing Student Database:\n");
+    printf("How many students do you want to record? ");
+    
+    // Check if scanf successfully read an integer
+    if (scanf("%d", &num_students) != 1 || num_students <= 0) {
+        printf("Invalid input. Exiting.\n");
+        return 1;
+    }
+    
+    // Consume the newline left by scanf to prevent issues if using gets/fgets later
+    while (getchar() != '\n'); 
+
+    write_records(num_students);
+
+    // --- Part 2: Reading ---
+    printf("\nReading Student Database:\n");
+    read_records();
+
+    return 0;
+}
+
+// Function to handle writing the student data
+void write_records(int num_students) {
+    FILE *file_ptr;
+    char name[50], course[50];
+    int age;
+    int i;
+
+    // Open file in write mode ("w")
+    file_ptr = fopen(FILENAME, "w");
+    if (file_ptr == NULL) {
+        perror("Error opening file for writing");
+        exit(EXIT_FAILURE);
+    }
+
+    for (i = 1; i <= num_students; i++) {
+        printf("\nStudent %d\n", i);
+        
+        // Use fgets for name/course to allow spaces, and sscanf for age
+        printf("Enter Name: ");
+        fgets(name, sizeof(name), stdin);
+        // Remove newline from fgets
+        name[strcspn(name, "\n")] = 0; 
+
+        printf("Enter Age: ");
+        scanf("%d", &age);
+        while (getchar() != '\n'); // Consume newline
+
+        printf("Enter Course: ");
+        fgets(course, sizeof(course), stdin);
+        course[strcspn(course, "\n")] = 0;
+
+        // Write to the file
+        fprintf(file_ptr, "Student %d\n", i);
+        fprintf(file_ptr, "Name: %s\n", name);
+        fprintf(file_ptr, "Age: %d\n", age);
+        fprintf(file_ptr, "Course: %s\n", course);
+        fprintf(file_ptr, "--------------------------------\n"); 
+    }
+
+    // Close the file
+    fclose(file_ptr);
+    printf("\nStudent database successfully saved to file.\n");
+}
+
+// Function to handle reading the student data
+void read_records() {
+    FILE *file_ptr;
+    char line[100];
+
+    // Open file in read mode ("r")
+    file_ptr = fopen(FILENAME, "r");
+    if (file_ptr == NULL) {
+        perror("Error opening file for reading");
+        printf("The file must exist before reading.\n");
+        return;
+    }
+
+    // Read the file line-by-line using fgets() and display it
+    while (fgets(line, sizeof(line), file_ptr) != NULL) {
+        printf("%s", line);
+    }
+
+    // Close the file
+    fclose(file_ptr);
+}
